@@ -13,7 +13,7 @@ ITC-Lock is engineered as a **single-container Next.js 15 (App Router, TypeScrip
 
 To eliminate LLM arithmetic hallucinations and maintain CA-grade auditability:
 - **Deterministic Code (Zero LLM Math):** Owns GSTIN Mod-36 checksums, invoice-number normalization, integer-paise `±₹1` (`±100 paise`) reconciliation, tax-head checks, B→A→C cash-offset arithmetic, Vendor Compliance Scores, Section 16(2) 180-day timers, and the 5-state Payment-Hold State Machine.
-- **Gemini 2.5 Flash (`@google/genai` Structured Outputs):** Owns only unstructured reasoning that regex/SQL cannot solve — multimodal extraction from WhatsApp photos/PDFs of Indian supplier bills, HSN/tax-slab anomaly checks, GST Invoice Management System (IMS: `ACCEPT` / `REJECT` / `KEEP_PENDING`) root-cause rationale, and Marathi / Hindi / English Section 9A/9B recovery notices.
+- **Gemini 2.5 Flash (`@google/genai` Structured Outputs):** Owns only unstructured reasoning that regex/SQL cannot solve — multimodal extraction from WhatsApp photos/PDFs of Indian supplier bills, HSN/tax-slab anomaly checks, GST Invoice Management System (IMS: `ACCEPT` / `REJECT` / `KEEP_PENDING`) root-cause rationale, and Marathi / Hindi / English GSTR-1 Table 9A/9B recovery notices.
 
 ```mermaid
 flowchart TB
@@ -32,7 +32,7 @@ flowchart TB
     subgraph AI["Gemini 2.5 Flash Boundary (Unstructured Reasoning)"]
         Gemini --> Ext["1. Multimodal Bill Extractor + HSN Check"]
         Gemini --> IMS["2. Mismatch & GST IMS Action Reasoner"]
-        Gemini --> Notice["3. Marathi / Hindi / English Sec 9A/9B Notices"]
+        Gemini --> Notice["3. Marathi / Hindi / English Table 9A/9B Notices"]
     end
 
     DetEngine <-->|"better-sqlite3 (WAL, Paise)"| DB[("SQLite DB: 6 Tables + Retention Ledger")]
@@ -209,15 +209,16 @@ CREATE INDEX IF NOT EXISTS idx_ledger_invoice ON retention_ledger(invoice_id);
 4. **Tier 1 (Exact Match):** `bill.supplierGstin === entry.supplierGstin && bill.canonicalAlnum === entry.canonicalAlnum`.
 5. **Tier 2 (Format-Drift Soft Match):** `bill.supplierGstin === entry.supplierGstin && bill.trailingToken === entry.trailingToken` **AND** `Math.abs(bill.taxableValuePaise - entry.txvalPaise) <= 100` (`±₹1`) **AND** `|bill.date - entry.dt| <= 3 days`. Tags `mismatch_code = "FORMAT_DRIFT_SOFT_MATCH"` while clearing ITC (`CLEARED_TO_RELEASE`), preventing false holds on `INV/26-27/042` ↔ `42`.
 
-### 3.3 `±₹1` Tolerance & Tax-Head Swap Verification
+### 3.3 Monetary Tolerance (`±₹1`) & Tax-Head Swap Verification (Tier-1 & Tier-2)
 
 - Constant: `TOLERANCE_PAISE = 100` (`±₹1.00`).
 - **Expected Tax Mode:**
   - Intra-state (`supplierGstin.slice(0,2) === placeOfSupply`): expects `cgst > 0 && sgst > 0 && igst === 0`.
   - Inter-state (`supplierGstin.slice(0,2) !== placeOfSupply`): expects `igst > 0 && cgst === 0 && sgst === 0`.
-- **Comparison vs. GSTR-2B:**
+- **Mandatory Verification on BOTH Tier-1 Exact and Tier-2 Soft Matches vs. GSTR-2B:**
   - Even if total GST matches (`|bill.totalGst - 2b.totalGst| <= 100`), if **any individual tax head** differs by `> 100 paise` (`|bill.cgst - 2b.cgst| > 100 || |bill.sgst - 2b.sgst| > 100 || |bill.igst - 2b.igst| > 100`) OR `2b.pos !== bill.placeOfSupply`, classify as **`TAX_HEAD_SWAP` → `FIX_REQUESTED`** (e.g., Bengaluru KA `29` → Pune MH `27` bill `BMC/26-27/219` with `igst: 21600`, where GSTR-2B shows `cgst: 10800, sgst: 10800, pos: "29", itcavl: "N"`).
-  - If tax heads match within `±100 paise` and `itcavl === "Y"`, mark `CLEARED_TO_RELEASE`; otherwise `AMOUNT_OR_ITC_INELIGIBLE` → `FIX_REQUESTED`.
+  - For **every** matched GSTR-2B entry (both Tier-1 exact and Tier-2 format-drift matches), verify **all monetary totals** within `±100 paise`: `txval` (`|bill.taxableValue - 2b.txval| <= 100`), `val` (`|bill.totalAmount - 2b.val| <= 100`), `cgst`, `sgst`, `igst`, and `totalGst` (`|bill.totalGst - (2b.cgst + 2b.sgst + 2b.igst)| <= 100`).
+  - If all checks pass within `±100 paise` and `itcavl === "Y"`, mark `CLEARED_TO_RELEASE`; if `txval`, `val`, or `totalGst` deviates by `> 100 paise` or `itcavl !== "Y"`, classify as **`AMOUNT_OR_ITC_INELIGIBLE` → `FIX_REQUESTED`**.
 
 ### 3.4 Missing-Invoice Differentiation (`UNFILED_IN_2B` vs `B2C_OR_WRONG_GSTIN`)
 
@@ -386,7 +387,7 @@ export const MismatchImsAnalysisSchema = {
 };
 ```
 
-### Schema 3: `MultilingualNoticeSchema` (Marathi / Hindi / English Section 9A/9B Notices)
+### Schema 3: `MultilingualNoticeSchema` (Marathi / Hindi / English GSTR-1 Table 9A/9B Notices)
 
 ```typescript
 export const MultilingualNoticeSchema = {

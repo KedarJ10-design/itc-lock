@@ -67,6 +67,22 @@ function formatIndianCurrencyCheck(amount) {
   return Number(amount).toLocaleString("en-IN");
 }
 
+function formatIndianCurrencyDecimal(amount) {
+  return Number(amount).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+}
+
+function escapeRegExp(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function assertBoundedMatch(haystack, needle, message) {
+  const re = new RegExp(`(?<![0-9A-Za-z,])${escapeRegExp(needle)}(?![0-9A-Za-z])`);
+  assert(re.test(haystack), message);
+}
+
 function parseSampleInvoices() {
   const dir = path.join(ROOT_DIR, "fixtures", "sample_invoices");
   const expectedFiles = [
@@ -88,15 +104,117 @@ function parseSampleInvoices() {
     assert(match, `Missing <script id="invoice-metadata"> in ${filename}`);
     const meta = JSON.parse(match[1]);
 
-    // Verify visible HTML body agrees with embedded JSON metadata
-    const bodyOnly = html.replace(/<script[\s\S]*?<\/script>/gi, "");
-    assert(bodyOnly.includes(meta.invoiceNumber), `${filename}: visible HTML missing invoiceNumber ${meta.invoiceNumber}`);
-    assert(bodyOnly.includes(meta.supplierGstin), `${filename}: visible HTML missing supplierGstin ${meta.supplierGstin}`);
-    assert(bodyOnly.includes(meta.buyerGstin), `${filename}: visible HTML missing buyerGstin ${meta.buyerGstin}`);
+    // Verify visible HTML body (stripping <head>, <style>, <script>) agrees with embedded JSON metadata
+    const bodyHtml = html
+      .replace(/<head[\s\S]*?<\/head>/gi, " ")
+      .replace(/<style[\s\S]*?<\/style>/gi, " ")
+      .replace(/<script[\s\S]*?<\/script>/gi, " ");
+    const visibleText = bodyHtml.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+
+    assertBoundedMatch(
+      visibleText,
+      meta.invoiceNumber,
+      `${filename}: visible HTML missing invoiceNumber ${meta.invoiceNumber}`
+    );
+    assertBoundedMatch(
+      visibleText,
+      meta.invoiceDate,
+      `${filename}: visible HTML missing invoiceDate ${meta.invoiceDate}`
+    );
+    assertBoundedMatch(
+      visibleText,
+      meta.supplierGstin,
+      `${filename}: visible HTML missing supplierGstin ${meta.supplierGstin}`
+    );
+    assertBoundedMatch(
+      visibleText,
+      meta.buyerGstin,
+      `${filename}: visible HTML missing buyerGstin ${meta.buyerGstin}`
+    );
+    assertBoundedMatch(
+      visibleText,
+      meta.hsn,
+      `${filename}: visible HTML missing hsn ${meta.hsn}`
+    );
     assert(
-      bodyOnly.includes(formatIndianCurrencyCheck(meta.totalAmount)),
+      new RegExp(`Place of Supply:\\s*[^(]*\\(${escapeRegExp(meta.placeOfSupply)}\\)`).test(visibleText),
+      `${filename}: visible HTML missing placeOfSupply (${meta.placeOfSupply})`
+    );
+
+    const fmtTaxable = formatIndianCurrencyDecimal(meta.taxableValue);
+    const fmtCgst = formatIndianCurrencyDecimal(meta.cgst);
+    const fmtSgst = formatIndianCurrencyDecimal(meta.sgst);
+    const fmtIgst = formatIndianCurrencyDecimal(meta.igst);
+    const fmtTotal = formatIndianCurrencyDecimal(meta.totalAmount);
+
+    assertBoundedMatch(
+      visibleText,
+      fmtTaxable,
+      `${filename}: visible HTML missing formatted taxableValue ${fmtTaxable}`
+    );
+    assertBoundedMatch(
+      visibleText,
+      fmtCgst,
+      `${filename}: visible HTML missing formatted cgst ${fmtCgst}`
+    );
+    assertBoundedMatch(
+      visibleText,
+      fmtSgst,
+      `${filename}: visible HTML missing formatted sgst ${fmtSgst}`
+    );
+    assertBoundedMatch(
+      visibleText,
+      fmtIgst,
+      `${filename}: visible HTML missing formatted igst ${fmtIgst}`
+    );
+    assertBoundedMatch(
+      visibleText,
+      formatIndianCurrencyCheck(meta.totalAmount),
       `${filename}: visible HTML missing formatted totalAmount ${formatIndianCurrencyCheck(meta.totalAmount)}`
     );
+
+    // Verify totals block & line-item table row individually so partial edits cannot hide behind another table
+    const totalsMatch = bodyHtml.match(/<div\s+class="totals">([\s\S]*?)<\/div>/i);
+    assert(totalsMatch, `${filename}: missing .totals block in visible HTML`);
+    const totalsText = totalsMatch[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    assert(
+      new RegExp(`Taxable Value\\s*₹${escapeRegExp(fmtTaxable)}(?![0-9])`).test(totalsText),
+      `${filename}: totals block missing Taxable Value ₹${fmtTaxable}`
+    );
+    assert(
+      new RegExp(`CGST\\s*@\\s*\\d+%\\s*₹${escapeRegExp(fmtCgst)}(?![0-9])`).test(totalsText),
+      `${filename}: totals block missing CGST ₹${fmtCgst}`
+    );
+    assert(
+      new RegExp(`SGST\\s*@\\s*\\d+%\\s*₹${escapeRegExp(fmtSgst)}(?![0-9])`).test(totalsText),
+      `${filename}: totals block missing SGST ₹${fmtSgst}`
+    );
+    assert(
+      new RegExp(`IGST\\s*@\\s*\\d+%\\s*₹${escapeRegExp(fmtIgst)}(?![0-9])`).test(totalsText),
+      `${filename}: totals block missing IGST ₹${fmtIgst}`
+    );
+    assert(
+      new RegExp(`Total Invoice Value\\s*₹${escapeRegExp(fmtTotal)}(?![0-9])`).test(totalsText),
+      `${filename}: totals block missing Total Invoice Value ₹${fmtTotal}`
+    );
+
+    const tbodyMatch = bodyHtml.match(/<tbody>([\s\S]*?)<\/tbody>/i);
+    assert(tbodyMatch, `${filename}: missing <tbody> line-items block in visible HTML`);
+    const tbodyText = tbodyMatch[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    for (const [field, val] of [
+      ["hsn", meta.hsn],
+      ["taxableValue", fmtTaxable],
+      ["cgst", fmtCgst],
+      ["sgst", fmtSgst],
+      ["igst", fmtIgst],
+      ["totalAmount", fmtTotal],
+    ]) {
+      assertBoundedMatch(
+        tbodyText,
+        val,
+        `${filename}: line-item table missing ${field} ${val}`
+      );
+    }
 
     // Verify GSTINs via Base-36 Mod-36 checksum
     for (const [label, g] of [
@@ -140,11 +258,8 @@ function validateGstr2bFile(relPath, expectedBuyerGstin, expectedRtnprd) {
   const buyerCheck = validateGstinMod36(data.gstin);
   assert(buyerCheck.valid, `${relPath}: buyer GSTIN failed Mod-36 checksum`);
 
-  let sumTxval = 0;
-  let sumIgst = 0;
-  let sumCgst = 0;
-  let sumSgst = 0;
-  let sumCess = 0;
+  const avlSum = { txval: 0, igst: 0, cgst: 0, sgst: 0, cess: 0 };
+  const unavlSum = { txval: 0, igst: 0, cgst: 0, sgst: 0, cess: 0 };
 
   const entries = [];
   for (const supplier of data.docdata.b2b) {
@@ -179,11 +294,12 @@ function validateGstr2bFile(relPath, expectedBuyerGstin, expectedRtnprd) {
         );
       }
 
-      sumTxval += inv.txval;
-      sumIgst += inv.igst;
-      sumCgst += inv.cgst;
-      sumSgst += inv.sgst;
-      sumCess += inv.cess || 0;
+      const targetSum = itcAvl === "Y" ? avlSum : unavlSum;
+      targetSum.txval += inv.txval;
+      targetSum.igst += inv.igst;
+      targetSum.cgst += inv.cgst;
+      targetSum.sgst += inv.sgst;
+      targetSum.cess += inv.cess || 0;
 
       entries.push({
         ctin: supplier.ctin,
@@ -206,15 +322,22 @@ function validateGstr2bFile(relPath, expectedBuyerGstin, expectedRtnprd) {
     }
   }
 
-  const summ = data.itcsumm?.itcavl?.nonrevsup?.b2b;
-  assert(summ, `${relPath}: missing itcsumm.itcavl.nonrevsup.b2b`);
+  const summAvl = data.itcsumm?.itcavl?.nonrevsup?.b2b;
+  const summUnavl = data.itcsumm?.itcunavl?.nonrevsup?.b2b;
+  assert(summAvl, `${relPath}: missing itcsumm.itcavl.nonrevsup.b2b`);
+  assert(summUnavl, `${relPath}: missing itcsumm.itcunavl.nonrevsup.b2b`);
   assert.deepEqual(
-    summ,
-    { txval: sumTxval, igst: sumIgst, cgst: sumCgst, sgst: sumSgst, cess: sumCess },
-    `${relPath}: itcsumm does not equal exact b2b[].inv[] sums`
+    summAvl,
+    avlSum,
+    `${relPath}: itcsumm.itcavl does not equal exact itcavl="Y" b2b[].inv[] sums`
+  );
+  assert.deepEqual(
+    summUnavl,
+    unavlSum,
+    `${relPath}: itcsumm.itcunavl does not equal exact itcavl="N" b2b[].inv[] sums`
   );
 
-  return { data, entries, summ };
+  return { data, entries, itcsumm: { itcavl: summAvl, itcunavl: summUnavl } };
 }
 
 function reconcileInvoices(invoices, gstr2bEntries) {
@@ -263,6 +386,8 @@ function reconcileInvoices(invoices, gstr2bEntries) {
       }
       blockedPaise += billGstPaise;
     } else {
+      const txDiff = Math.abs(toPaise(bill.taxableValue) - toPaise(matched.txval));
+      const valDiff = Math.abs(toPaise(bill.totalAmount) - toPaise(matched.val));
       const cgstDiff = Math.abs(toPaise(bill.cgst) - toPaise(matched.cgst));
       const sgstDiff = Math.abs(toPaise(bill.sgst) - toPaise(matched.sgst));
       const igstDiff = Math.abs(toPaise(bill.igst) - toPaise(matched.igst));
@@ -274,7 +399,12 @@ function reconcileInvoices(invoices, gstr2bEntries) {
         mismatchCode = "TAX_HEAD_SWAP";
         taxHeadSwapBlockedPaise += billGstPaise;
         blockedPaise += billGstPaise;
-      } else if (totalDiff > TOLERANCE_PAISE || matched.itcavl !== "Y") {
+      } else if (
+        txDiff > TOLERANCE_PAISE ||
+        valDiff > TOLERANCE_PAISE ||
+        totalDiff > TOLERANCE_PAISE ||
+        matched.itcavl !== "Y"
+      ) {
         status = "FIX_REQUESTED";
         mismatchCode = "AMOUNT_OR_ITC_INELIGIBLE";
         blockedPaise += billGstPaise;
@@ -379,7 +509,7 @@ function main() {
         totalGross,
         month1: {
           rtnprd: "112026",
-          itcsumm: m1.summ,
+          itcsumm: m1.itcsumm,
           m1Cleared: reconM1.clearedRupees,
           m1Blocked: reconM1.blockedRupees,
           unfiledBlocked: reconM1.unfiledBlockedRupees,
@@ -388,7 +518,7 @@ function main() {
         },
         month2: {
           rtnprd: "122026",
-          itcsumm: m2.summ,
+          itcsumm: m2.itcsumm,
           m2Cleared: reconM2.clearedRupees,
           m2Blocked: reconM2.blockedRupees,
           unlocked,

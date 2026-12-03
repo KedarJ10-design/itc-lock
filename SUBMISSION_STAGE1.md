@@ -30,7 +30,7 @@ ITC-Lock puts a deterministic pre-payment split-payment gate before cash leaves 
 
 Strict Gemini 2.5 Flash vs. Deterministic Financial Engine Boundary:
 - Deterministic TypeScript + SQLite Engine: 15-character GSTIN Mod-36 checksum validation, two-tier invoice-number normalization (INV/26-27/042 ↔ 42), ±₹1 integer-paise GSTR-2B JSON reconciliation, tax-head validation, Vendor Compliance Reliability Score, 180-day safety timer, and state transitions.
-- Gemini 2.5 Flash (@google/genai Structured Outputs): Scoped strictly to unstructured intelligence deterministic code cannot do — multimodal extraction from chaotic Indian WhatsApp/PDF supplier bills, HSN/tax-slab anomaly checks, mismatch & GST Invoice Management System (IMS: ACCEPT / REJECT / KEEP_PENDING) guidance, and multilingual Marathi / Hindi / English Section 9A/9B vendor recovery notices.
+- Gemini 2.5 Flash (@google/genai Structured Outputs): Scoped strictly to unstructured intelligence deterministic code cannot do — multimodal extraction from chaotic Indian WhatsApp/PDF supplier bills, HSN/tax-slab anomaly checks, mismatch & GST Invoice Management System (IMS: ACCEPT / REJECT / KEEP_PENDING) guidance, and multilingual Marathi / Hindi / English GSTR-1 Table 9A/9B vendor recovery notices.
 
 Why We Win & Dec 5 Build Plan:
 Enterprise tools (ClearTax MaxITC) lock payment holds behind expensive SAP/Oracle ERPs; SMB tools (TallyPrime, Zoho Books, Vyapar) reconcile only POST-payment after cash has already leaked. ITC-Lock works alongside Tally and CAs with zero ERP replacement. Our pre-event repo contains the full architecture, verified Pune B2B GSTR-2B fixtures, and Cloud Run smoke-test; on Dec 5 aboard the Pune Metro, we will build and deploy the single-container Next.js 15 + SQLite + Gemini 2.5 Flash prototype to Google Cloud Run (asia-south1).
@@ -40,7 +40,7 @@ Enterprise tools (ClearTax MaxITC) lock payment holds behind expensive SAP/Oracl
 
 ## 3. Stage 2 Condensed Pitch (`<250` Words — Ready for Dec 5)
 
-> Word count below: **208 words** (strictly under the 250-word Stage 2 limit).
+> Word count below: **194 words** (strictly under the 250-word Stage 2 limit).
 
 ```text
 Indian SMBs (₹20L–₹5Cr) lose working capital every month to the B→A→C GST trap: Business A pays Supplier B ₹1,00,000 + ₹18,000 GST (₹1,18,000), expecting to offset that ₹18,000 Input Tax Credit (ITC) against ₹25,000 Output GST collected from Customer C and remit only net ₹7,000. If B delays GSTR-1 filing, swaps IGST for CGST+SGST, or files under B2C/wrong GSTIN, A's ₹18,000 ITC is blocked—forcing A to pay ₹25,000 in cash while chasing B.
@@ -64,7 +64,7 @@ Unlike post-payment tools (TallyPrime, Zoho Books, Vyapar) or SAP-only ClearTax 
 | **Escrow / Regulatory Overhead** | Custom ERP payment hold | None (no hold workflow) | **Zero RBI escrow custody** (cash stays in Buyer A's own bank account) |
 | **WhatsApp / PDF Bill Intake** | Enterprise OCR / ERP feed | Manual voucher entry | **Gemini 2.5 Flash multimodal structured extraction** |
 | **GST IMS Action Guidance** | Enterprise IMS module | Manual GST portal review | **AI-guided `ACCEPT` / `REJECT` / `KEEP_PENDING` + rationale** |
-| **Vendor Follow-Up** | English email templates | Manual phone/WhatsApp chasing | **1-click Marathi / Hindi / English Section 9A/9B notices** |
+| **Vendor Follow-Up** | English email templates | Manual phone/WhatsApp chasing | **1-click Marathi / Hindi / English GSTR-1 Table 9A/9B notices** |
 | **Section 16(2) 180-Day Guard** | Custom ERP rule | Manual aging check | **Automated Day 150 / 165 / 180 safety timer** |
 
 ---

@@ -8,10 +8,21 @@
       "itcavl": {
         "nonrevsup": {
           "b2b": {
-            "txval": 570000,
+            "txval": 450000,
             "igst": 0,
-            "cgst": 51300,
-            "sgst": 51300,
+            "cgst": 40500,
+            "sgst": 40500,
+            "cess": 0
+          }
+        }
+      },
+      "itcunavl": {
+        "nonrevsup": {
+          "b2b": {
+            "txval": 120000,
+            "igst": 0,
+            "cgst": 10800,
+            "sgst": 10800,
             "cess": 0
           }
         }

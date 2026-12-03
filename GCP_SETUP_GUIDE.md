@@ -65,9 +65,15 @@ If Windows installation is blocked or slow:
 
 ## 4. Step 3 — Enable Required Google Cloud APIs
 
-Run this single command in PowerShell (or Cloud Shell) to enable **Cloud Run**, **Cloud Build** (builds your container remotely from source), and **Artifact Registry** (stores the built container image):
+Run this single command in Windows PowerShell (or Cloud Shell) to enable **Cloud Run**, **Cloud Build** (builds your container remotely from source), and **Artifact Registry** (stores the built container image):
+
+```powershell
+# Windows PowerShell (single line)
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com
+```
 
 ```bash
+# macOS / Linux / Cloud Shell (multiline)
 gcloud services enable \
   run.googleapis.com \
   cloudbuild.googleapis.com \

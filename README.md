@@ -30,7 +30,7 @@
 - **Zero-Escrow Split-Payment Retention:** Money never leaves Buyer A's custody or enters a third-party pool (zero RBI Payment Aggregator / escrow license required). A pays the **Base Amount** to Supplier B immediately and retains only the **GST amount** inside A's *own* bank account via a deterministic retention ledger until GSTR-2B clears it.
 - **Strict Deterministic Core vs. Gemini 2.5 Flash Boundary:**
   - *Deterministic Financial Engine:* 15-character GSTIN Base-36 Mod-36 checksum validation, two-tier invoice-number normalization (`INV/26-27/042` ↔ `42`), `±₹1` (`±100 paise`) GSTR-2B reconciliation, tax-head validation, Vendor Compliance Reliability Score (`0–100`), Section 16(2) 180-day payment timer, and 5-state Payment-Hold State Machine (`UNVERIFIED → GST_HELD → FIX_REQUESTED → CLEARED_TO_RELEASE → SETTLED`).
-  - *Gemini 2.5 Flash (`@google/genai` Structured Outputs):* Multimodal extraction from unstructured Indian WhatsApp/PDF supplier bills, HSN/tax-slab anomaly detection, GST Invoice Management System (`IMS`: `ACCEPT` / `REJECT` / `KEEP_PENDING`) root-cause analysis, and multilingual **Marathi / Hindi / English** Section 9A/9B vendor recovery notices.
+  - *Gemini 2.5 Flash (`@google/genai` Structured Outputs):* Multimodal extraction from unstructured Indian WhatsApp/PDF supplier bills, HSN/tax-slab anomaly detection, GST Invoice Management System (`IMS`: `ACCEPT` / `REJECT` / `KEEP_PENDING`) root-cause analysis, and multilingual **Marathi / Hindi / English** GSTR-1 Table 9A/9B vendor recovery notices.
 - **Section 16(2) 180-Day Safety Timer:** Built-in statutory countdown (`0–149d` Green, `150–164d` Amber CA alert, `165–179d` Red escalation, `≥180d` Rule 37 reversal warning) ensures retained GST never triggers accidental ITC reversal under the second proviso to Section 16(2).
 - **Offline Pune B2B Demo Pack (`fixtures/`):** 5 realistic Indian GST scenarios totaling `₹7,30,000` base / `₹1,31,400` GST (`₹86,400` blocked in Month 1 → **`+₹36,000` unlocked** in Month 2), mathematically verified by [`scripts/validate_fixtures.mjs`](./scripts/validate_fixtures.mjs).
 
@@ -123,11 +123,20 @@ Expected output (exit code `0`):
   "month1": {
     "rtnprd": "112026",
     "itcsumm": {
-      "txval": 370000,
-      "igst": 0,
-      "cgst": 33300,
-      "sgst": 33300,
-      "cess": 0
+      "itcavl": {
+        "txval": 250000,
+        "igst": 0,
+        "cgst": 22500,
+        "sgst": 22500,
+        "cess": 0
+      },
+      "itcunavl": {
+        "txval": 120000,
+        "igst": 0,
+        "cgst": 10800,
+        "sgst": 10800,
+        "cess": 0
+      }
     },
     "m1Cleared": 45000,
     "m1Blocked": 86400,
@@ -138,11 +147,20 @@ Expected output (exit code `0`):
   "month2": {
     "rtnprd": "122026",
     "itcsumm": {
-      "txval": 570000,
-      "igst": 0,
-      "cgst": 51300,
-      "sgst": 51300,
-      "cess": 0
+      "itcavl": {
+        "txval": 450000,
+        "igst": 0,
+        "cgst": 40500,
+        "sgst": 40500,
+        "cess": 0
+      },
+      "itcunavl": {
+        "txval": 120000,
+        "igst": 0,
+        "cgst": 10800,
+        "sgst": 10800,
+        "cess": 0
+      }
     },
     "m2Cleared": 81000,
     "m2Blocked": 50400,
@@ -232,7 +250,7 @@ flowchart TB
     subgraph AI["Gemini 2.5 Flash Boundary"]
         Gemini --> Ext["Bill OCR + HSN Anomaly Check"]
         Gemini --> IMS["IMS Action Reasoner (Accept/Reject/Pending)"]
-        Gemini --> Notice["Marathi / Hindi / English Sec 9A/9B Notices"]
+        Gemini --> Notice["Marathi / Hindi / English Table 9A/9B Notices"]
     end
 
     DetEngine <-->|"better-sqlite3 (WAL, Paise)"| DB[("SQLite 6-Table Ledger")]
