@@ -1,0 +1,169 @@
+{
+  "data": {
+    "gstin": "27AAKCA1234B1Z8",
+    "rtnprd": "122026",
+    "version": "1.0",
+    "gendt": "14-01-2027",
+    "itcsumm": {
+      "itcavl": {
+        "nonrevsup": {
+          "b2b": {
+            "txval": 570000,
+            "igst": 0,
+            "cgst": 51300,
+            "sgst": 51300,
+            "cess": 0
+          }
+        }
+      }
+    },
+    "docdata": {
+      "b2b": [
+        {
+          "ctin": "27AABCS4512D1ZS",
+          "trdnm": "Sahyadri Fasteners & Alloys LLP",
+          "supprd": "112026",
+          "supfildt": "11-12-2026",
+          "inv": [
+            {
+              "inum": "SFA/26-27/101",
+              "dt": "05-11-2026",
+              "val": 118000,
+              "pos": "27",
+              "rchrg": "N",
+              "typ": "R",
+              "itcavl": "Y",
+              "rsn": "",
+              "srctyp": "E-Invoice",
+              "irn": "a1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0",
+              "txval": 100000,
+              "igst": 0,
+              "cgst": 9000,
+              "sgst": 9000,
+              "cess": 0,
+              "items": [
+                {
+                  "num": 1,
+                  "rt": 18,
+                  "txval": 100000,
+                  "igst": 0,
+                  "cgst": 9000,
+                  "sgst": 9000,
+                  "cess": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ctin": "27AADCM7823E1ZI",
+          "trdnm": "Deccan Industrial Coatings Pvt Ltd",
+          "supprd": "122026",
+          "supfildt": "11-01-2027",
+          "inv": [
+            {
+              "inum": "DIC/26-27/088",
+              "dt": "10-11-2026",
+              "val": 236000,
+              "pos": "27",
+              "rchrg": "N",
+              "typ": "R",
+              "itcavl": "Y",
+              "rsn": "",
+              "srctyp": "E-Invoice",
+              "irn": "b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef01",
+              "txval": 200000,
+              "igst": 0,
+              "cgst": 18000,
+              "sgst": 18000,
+              "cess": 0,
+              "items": [
+                {
+                  "num": 1,
+                  "rt": 18,
+                  "txval": 200000,
+                  "igst": 0,
+                  "cgst": 18000,
+                  "sgst": 18000,
+                  "cess": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ctin": "27AAHPM9104F1ZR",
+          "trdnm": "Pimpri CNC Tooling Works",
+          "supprd": "112026",
+          "supfildt": "10-12-2026",
+          "inv": [
+            {
+              "inum": "42",
+              "dt": "12-11-2026",
+              "val": 177000,
+              "pos": "27",
+              "rchrg": "N",
+              "typ": "R",
+              "itcavl": "Y",
+              "rsn": "",
+              "srctyp": "GSTR1",
+              "irn": "",
+              "txval": 150000,
+              "igst": 0,
+              "cgst": 13500,
+              "sgst": 13500,
+              "cess": 0,
+              "items": [
+                {
+                  "num": 1,
+                  "rt": 18,
+                  "txval": 150000,
+                  "igst": 0,
+                  "cgst": 13500,
+                  "sgst": 13500,
+                  "cess": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ctin": "29AAJCB3318G1ZP",
+          "trdnm": "Bengaluru Micro-Controls Pvt Ltd",
+          "supprd": "112026",
+          "supfildt": "11-12-2026",
+          "inv": [
+            {
+              "inum": "BMC/26-27/219",
+              "dt": "15-11-2026",
+              "val": 141600,
+              "pos": "29",
+              "rchrg": "N",
+              "typ": "R",
+              "itcavl": "N",
+              "rsn": "Place of supply and supplier state mismatch — inter-state IGST required",
+              "srctyp": "GSTR1",
+              "irn": "",
+              "txval": 120000,
+              "igst": 0,
+              "cgst": 10800,
+              "sgst": 10800,
+              "cess": 0,
+              "items": [
+                {
+                  "num": 1,
+                  "rt": 18,
+                  "txval": 120000,
+                  "igst": 0,
+                  "cgst": 10800,
+                  "sgst": 10800,
+                  "cess": 0
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

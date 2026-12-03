@@ -1,0 +1,32 @@
+# Environment secrets (never commit real API keys)
+.env
+.env.*
+!.env.example
+
+# Dependencies & build outputs
+node_modules/
+.next/
+out/
+dist/
+build/
+coverage/
+
+# SQLite databases & WAL files (Dec 5 runtime)
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS & Editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Agent scratch metadata (never commit to source repo)
+.agents/
