@@ -2,8 +2,7 @@
 
 **Pre-payment GST retention and GSTR-2B/IMS reconciliation engine for Indian SMBs (`₹20L–₹5Cr` turnover), stopping Input Tax Credit (ITC) cash leakage before money leaves the buyer's bank account.** Built for **DevFest Pune 2026 — Build with Gemini: Pune Metro Edition** (*Local Business and Creator Tools* track) by solo developer **Kedar Jadhav**.
 
-> **CRITICAL HACKATHON RULE COMPLIANCE:** *"Plan and sketch beforehand, but the prototype must be built on 5 Dec."*
-> This repository intentionally contains **only** rule-compliant pre-event artifacts: architectural blueprints, Stage 1 Luma submission copy, Google Cloud setup guide, verified synthetic GSTR-2B & Indian GST invoice fixtures, an offline fixture validator, and the organizer-requested `cloudrun-smoke-test/` healthcheck container. **Zero prototype application code** (`Next.js` app, `SQLite` runtime, or `@google/genai` runtime code) exists prior to Saturday, Dec 5, 2026.
+> **LIVE DEC 5 PUNE METRO SPRINT BUILD:** Built live during **Saturday, Dec 5, 2026** aboard the Pune Metro Pink Line! Includes the full single-container **Next.js 15 + Node 22 SQLite (`node:sqlite`, integer `paise`) + Gemini 3.5 Flash (`@google/genai`)** application, Multimodal Voice/Text CA Co-Pilot, Interactive 4-Step Judge Guide, Bank Split-Payout & Tally CSV exports, and production Cloud Run `Dockerfile`.
 
 ---
 
@@ -28,9 +27,9 @@
 
 - **Solves the Real `B → A → C` ITC Cash-Offset Problem:** When Business A buys from Supplier B (`₹1,00,000` base + `₹18,000` GST = `₹1,18,000`), A does not get a direct cash refund from the government. When A later sells to Customer C and collects `₹25,000` Output GST, A can offset the `₹18,000` ITC and remit only net `₹7,000`—**strictly if** Supplier B filed accurately in GSTR-1 so it appears in A's official `GSTR-2B`. If B delays, omits, swaps `IGST` for `CGST+SGST`, or tags B2C/wrong GSTIN, A's `₹18,000` ITC is blocked and A pays the full `₹25,000` in cash while chasing B.
 - **Zero-Escrow Split-Payment Retention:** Money never leaves Buyer A's custody or enters a third-party pool (zero RBI Payment Aggregator / escrow license required). A pays the **Base Amount** to Supplier B immediately and retains only the **GST amount** inside A's *own* bank account via a deterministic retention ledger until GSTR-2B clears it.
-- **Strict Deterministic Core vs. Gemini 2.5 Flash Boundary:**
-  - *Deterministic Financial Engine:* 15-character GSTIN Base-36 Mod-36 checksum validation, two-tier invoice-number normalization (`INV/26-27/042` ↔ `42`), `±₹1` (`±100 paise`) GSTR-2B reconciliation, tax-head validation, Vendor Compliance Reliability Score (`0–100`), Section 16(2) 180-day payment timer, and 5-state Payment-Hold State Machine (`UNVERIFIED → GST_HELD → FIX_REQUESTED → CLEARED_TO_RELEASE → SETTLED`).
-  - *Gemini 2.5 Flash (`@google/genai` Structured Outputs):* Multimodal extraction from unstructured Indian WhatsApp/PDF supplier bills, HSN/tax-slab anomaly detection, GST Invoice Management System (`IMS`: `ACCEPT` / `REJECT` / `KEEP_PENDING`) root-cause analysis, and multilingual **Marathi / Hindi / English** GSTR-1 Table 9A/9B vendor recovery notices.
+- **Strict Deterministic Core vs. Gemini 3.5 Flash Boundary:**
+  - *Deterministic Financial Engine:* 15-character GSTIN Base-36 Mod-36 checksum validation (with live Typo Tamper Test), two-tier invoice-number normalization (`INV/26-27/042` ↔ `42`), `±₹1` (`±100 paise`) GSTR-2B reconciliation, tax-head validation, Vendor Compliance Reliability Score (`0–100`), Section 16(2) 180-day payment timer, and 5-state Payment-Hold State Machine (`UNVERIFIED → GST_HELD → FIX_REQUESTED → CLEARED_TO_RELEASE → SETTLED`).
+  - *Gemini 3.5 Flash (`@google/genai` Structured Outputs):* Multimodal extraction from unstructured Indian WhatsApp/PDF supplier bills, HSN/tax-slab anomaly detection, GST Invoice Management System (`IMS`: `ACCEPT` / `REJECT` / `KEEP_PENDING`) root-cause analysis, multilingual **Marathi / Hindi / English** GSTR-1 Table 9A/9B vendor recovery notices, and a **Voice + Text CA Co-Pilot** grounded strictly in the live SQLite ledger.
 - **Section 16(2) 180-Day Safety Timer:** Built-in statutory countdown (`0–149d` Green, `150–164d` Amber CA alert, `165–179d` Red escalation, `≥180d` Rule 37 reversal warning) ensures retained GST never triggers accidental ITC reversal under the second proviso to Section 16(2).
 - **Offline Pune B2B Demo Pack (`fixtures/`):** 5 realistic Indian GST scenarios totaling `₹7,30,000` base / `₹1,31,400` GST (`₹86,400` blocked in Month 1 → **`+₹36,000` unlocked** in Month 2), mathematically verified by [`scripts/validate_fixtures.mjs`](./scripts/validate_fixtures.mjs).
 
@@ -38,18 +37,12 @@
 
 ## Tech Stack
 
-### Active Today (Pre-Event Readiness & Verification)
+### Live Prototype Stack (Dec 5 Metro Build)
 
-- **Runtime:** Node.js `v22.17.1+` (zero-dependency ESM scripts and healthcheck server)
-- **Fixtures & Validation:** Official GSTN `GSTR-2B` JSON (`data.docdata.b2b[]`), printable HTML Indian GST Tax Invoices, Base-36 Mod-36 checksum validator
-- **Container & Cloud Readiness:** Docker (`node:22-alpine`), Google Cloud Run (`asia-south1`, port `8080`)
-
-### Planned for Dec 5 Prototype Sprint
-
-- **Framework:** Next.js 15 (App Router, TypeScript, Tailwind CSS)
-- **Database:** Embedded SQLite via `better-sqlite3` (`WAL` mode, all monetary values in integer `paise`, cold-boot auto-seeded from `fixtures/`)
-- **AI Core:** `@google/genai` SDK calling `gemini-2.5-flash` with strict `responseMimeType: "application/json"` and `responseSchema`
-- **Deployment Target:** Single-container Docker image on Google Cloud Run (`asia-south1`)
+- **Framework:** Next.js 15 (App Router, TypeScript, Tailwind CSS v4)
+- **Database:** Node.js 22 built-in SQLite (`node:sqlite` `DatabaseSync`, `WAL` mode, all monetary values in 64-bit integer `paise`, cold-boot auto-seeded from `fixtures/`)
+- **AI Core:** `@google/genai` SDK calling `gemini-3.5-flash-lite` (primary) and `gemini-3.5-flash` (fallback) with strict `responseMimeType: "application/json"` and `responseSchema`
+- **Deployment & Observability:** Single-container Docker (`node:22-alpine`) on Google Cloud Run (`asia-south1`, `--min-instances 1` warm judging mode) with Cloud Logging JSON telemetry
 
 ---
 
@@ -425,7 +418,7 @@ gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregi
 Built as a solo entry by **Kedar Jadhav** ([Portfolio](https://kdresume.vercel.app/) | [GitHub](https://github.com/KedarJ10-design)) for **DevFest Pune 2026**.
 
 - **Dec 3 (Pre-Event — Complete):** Architecture blueprint, Stage 1 Luma copy, GCP/Gemini setup guide, verified Pune B2B fixtures + validator, and Cloud Run smoke-test container.
-- **Dec 5 (11:00 AM–2:00 PM IST Pune Metro Sprint):** Build Next.js 15 + SQLite (`paise` ledger) + `@google/genai` (`gemini-2.5-flash`) 4-screen prototype, deploy live container to Cloud Run (`asia-south1`), and submit Stage 2.
+- **Dec 5 (11:00 AM–2:00 PM IST Pune Metro Sprint — Built Live):** Next.js 15 + Node 22 `node:sqlite` (`paise` ledger) + `@google/genai` (`gemini-3.5-flash-lite` / `gemini-3.5-flash`) 4-screen app, Voice/Text CA Co-Pilot, Bank Split-Pay CSV exports, and live Cloud Run (`asia-south1`) deployment.
 
 ---
 

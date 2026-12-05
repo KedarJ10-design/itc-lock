@@ -162,9 +162,13 @@ gcloud run deploy itc-lock \
   --region asia-south1 \
   --port 8080 \
   --memory 1Gi \
+  --min-instances 1 \
+  --max-instances 3 \
   --allow-unauthenticated \
   --set-env-vars "NODE_ENV=production,GEMINI_API_KEY=YOUR_ACTUAL_KEY,DATABASE_PATH=/tmp/itc-lock.db"
 ```
+
+> **Smart Use of $5 GCP Credits (`--min-instances 1` during Judging):** Keeping 1 warm instance during the 3-hour judging window (~$0.15) eliminates Cloud Run cold starts and keeps `/tmp/itc-lock.db` persistent across judge demos. After judging ends at 5:00 PM, scale back to zero (`gcloud run services update itc-lock --region asia-south1 --min-instances 0`).
 
 > **Note on SQLite in Cloud Run:** Cloud Run containers have an ephemeral writable filesystem (`/tmp` in memory) and persist `/app` read-only layers baked into the image. On Dec 5, auto-seeding SQLite on cold boot from the baked-in `fixtures/` directory (e.g., copying/initializing to `/tmp/itc-lock.db` if absent) guarantees every new Cloud Run instance starts demo-ready in `<100ms`.
 
@@ -174,6 +178,6 @@ gcloud run deploy itc-lock \
 
 - [ ] `gcloud --version` returns current SDK version
 - [ ] `run.googleapis.com`, `cloudbuild.googleapis.com`, `artifactregistry.googleapis.com` enabled
-- [ ] `GEMINI_API_KEY` verified working with `gemini-2.5-flash`
+- [x] `GEMINI_API_KEY` verified working with `gemini-3.5-flash-lite` & `gemini-3.5-flash`
 - [ ] `itc-lock-smoke` deployed to `asia-south1` and `/health` returned `200 OK` JSON
 - [ ] Keep `itc-lock-smoke` URL handy in case Stage 1 / organizer check asks for proof of Cloud Run readiness

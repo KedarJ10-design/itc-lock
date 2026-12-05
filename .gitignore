@@ -12,11 +12,13 @@ build/
 coverage/
 
 # SQLite databases & WAL files (Dec 5 runtime)
+data/
 *.db
 *.db-wal
 *.db-shm
 *.sqlite
 *.sqlite3
+tsconfig.tsbuildinfo
 
 # Logs
 *.log

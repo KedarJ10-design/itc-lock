@@ -7,7 +7,7 @@
 
 ## 1. High-Level System Architecture
 
-ITC-Lock is engineered as a **single-container Next.js 15 (App Router, TypeScript, Tailwind CSS) + SQLite (`better-sqlite3`, WAL mode, integer paise) + Gemini 2.5 Flash (`@google/genai`)** application deployed to **Google Cloud Run** (`asia-south1`, port `8080`).
+ITC-Lock is engineered as a **single-container Next.js 15 (App Router, TypeScript, Tailwind CSS) + Node 22 built-in SQLite (`node:sqlite`, WAL mode, integer paise) + Gemini 3.5 Flash (`@google/genai`)** application deployed to **Google Cloud Run** (`asia-south1`, port `8080`).
 
 ### Architectural Boundary: Deterministic Financial Core vs. Gemini 2.5 Flash
 
@@ -288,9 +288,9 @@ stateDiagram-v2
 
 ---
 
-## 5. Strict Gemini 2.5 Flash Structured Output Schemas (`@google/genai`)
+## 5. Strict Gemini 3.5 Flash Structured Output Schemas (`@google/genai`)
 
-All Gemini calls use `model: "gemini-2.5-flash"` with `config: { responseMimeType: "application/json", responseSchema: ... }` via `@google/genai`'s `Type` builder.
+All Gemini calls use `gemini-3.5-flash-lite` (primary for sub-4s live latency) with `gemini-3.5-flash` secondary fallback and `config: { responseMimeType: "application/json", responseSchema: ... }` via `@google/genai`'s `Type` builder.
 
 ### Schema 1: `BillExtractionSchema` (Multimodal Bill Extractor + HSN Sanity Check)
 
